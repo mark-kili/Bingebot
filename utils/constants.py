@@ -44,3 +44,10 @@ GENRE_PREFERENCES = {
         ("📖 Conspiracy", "conspiracy"),
     ],
 }
+
+RUNTIME_LABELS = {
+    "under_90": "⚡ Quick Watch",
+    "90_120": "🍿 Movie Night",
+    "over_120": "🌙 All-Nighter",
+    "any": "🎲 Surprise Me",
+}

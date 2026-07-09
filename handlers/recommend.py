@@ -7,7 +7,9 @@ from keyboards.movie_menu import get_movie_browse_menu
 from keyboards.preferences import get_preferences_menu
 from keyboards.recommend import get_category_menu
 from keyboards.runtime import get_runtime_menu
+from keyboards.summary import get_summary_menu
 from states.recommendation import RecommendationState
+from utils.constants import RUNTIME_LABELS
 
 router = Router()
 
@@ -85,6 +87,52 @@ async def select_preference(
         ),
         reply_markup=get_runtime_menu(),
         parse_mode="HTML",
+    )
+
+    await callback.answer()
+
+
+@router.callback_query(F.data.startswith("runtime:"))
+async def select_runtime(
+    callback: CallbackQuery,
+    state: FSMContext,
+) -> None:
+    runtime = callback.data.split(":")[1]
+
+    if runtime == "back":
+        data = await state.get_data()
+        genre = data.get("genre")
+
+        await callback.message.edit_text(
+            "🎯 <b>Choose your preference</b>\n\n"
+            "Select the type of movie you're looking for.",
+            reply_markup=get_preferences_menu(genre),
+            parse_mode="HTML",
+        )
+
+        await callback.answer()
+        return
+
+    await state.update_data(runtime=runtime)
+
+    data = await state.get_data()
+
+    category = data.get("category", "Unknown").title()
+    genre = data.get("genre", "Unknown").replace("_", " ").title()
+    preference = data.get("preference", "Unknown").replace("_", " ").title()
+    runtime = RUNTIME_LABELS.get(runtime, "Unknown")
+
+    await callback.message.edit_text(
+        (
+            "📋 <b>Your Recommendation Preferences</b>\n\n"
+            f"🎬 Category: <b>{category}</b>\n"
+            f"🎭 Genre: <b>{genre}</b>\n"
+            f"🎯 Preference: <b>{preference}</b>\n"
+            f"⏱ Runtime: <b>{runtime}</b>\n\n"
+            "Everything looks good! Ready to find something to watch?"
+        ),
+        parse_mode="HTML",
+        reply_markup=get_summary_menu(),
     )
 
     await callback.answer()
