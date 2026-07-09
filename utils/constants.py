@@ -51,3 +51,13 @@ RUNTIME_LABELS = {
     "over_120": "🌙 All-Nighter",
     "any": "🎲 Surprise Me",
 }
+
+TMDB_GENRES = {
+    "action": 28,
+    "comedy": 35,
+    "documentary": 99,
+    "horror": 27,
+    "mystery": 9648,
+    "scifi": 878,
+    "thriller": 53,
+}

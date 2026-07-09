@@ -8,8 +8,9 @@ from keyboards.preferences import get_preferences_menu
 from keyboards.recommend import get_category_menu
 from keyboards.runtime import get_runtime_menu
 from keyboards.summary import get_summary_menu
+from services.tmdb import tmdb
 from states.recommendation import RecommendationState
-from utils.constants import RUNTIME_LABELS
+from utils.constants import RUNTIME_LABELS, TMDB_GENRES
 
 router = Router()
 
@@ -133,6 +134,40 @@ async def select_runtime(
         ),
         parse_mode="HTML",
         reply_markup=get_summary_menu(),
+    )
+
+    await callback.answer()
+
+
+@router.callback_query(F.data == "recommend:results")
+async def recommend_results(
+    callback: CallbackQuery,
+    state: FSMContext,
+) -> None:
+    data = await state.get_data()
+
+    genre = data.get("genre")
+
+    genre_id = TMDB_GENRES.get(genre)
+
+    if genre_id is None:
+        await callback.answer(
+            "Unknown genre selected.",
+            show_alert=True,
+        )
+        return
+
+    results = await tmdb.discover_movies(genre_id)
+
+    movie = results["results"][0]
+    await callback.message.edit_text(
+        (
+            f"🎬 <b>{movie['title']}</b>\n\n"
+            f"⭐ Rating: {movie['vote_average']}\n"
+            f"📅 Released: {movie['release_date']}\n\n"
+            f"{movie['overview']}"
+        ),
+        parse_mode="HTML",
     )
 
     await callback.answer()
