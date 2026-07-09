@@ -1,3 +1,5 @@
+import random
+
 from aiogram import F, Router
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery
@@ -6,6 +8,7 @@ from keyboards.genres import get_movie_genres
 from keyboards.movie_menu import get_movie_browse_menu
 from keyboards.preferences import get_preferences_menu
 from keyboards.recommend import get_category_menu
+from keyboards.recommendation import get_recommendation_menu
 from keyboards.runtime import get_runtime_menu
 from keyboards.summary import get_summary_menu
 from services.tmdb import tmdb
@@ -168,6 +171,67 @@ async def recommend_results(
             f"{movie['overview']}"
         ),
         parse_mode="HTML",
+        reply_markup=get_recommendation_menu(),
+    )
+
+    await callback.answer()
+
+
+@router.callback_query(F.data == "recommend:another")
+async def another_recommendation(
+    callback: CallbackQuery,
+    state: FSMContext,
+) -> None:
+    data = await state.get_data()
+
+    genre = data.get("genre")
+    genre_id = TMDB_GENRES.get(genre)
+
+    results = await tmdb.discover_movies(genre_id)
+
+    movie = random.choice(results["results"])
+
+    await callback.message.edit_text(
+        (
+            f"🎬 <b>{movie['title']}</b>\n\n"
+            f"⭐ Rating: {movie['vote_average']}/10\n"
+            f"📅 Released: {movie['release_date']}\n\n"
+            f"{movie['overview']}"
+        ),
+        parse_mode="HTML",
+        reply_markup=get_recommendation_menu(),
+    )
+
+    await callback.answer()
+
+
+@router.callback_query(F.data == "summary:back")
+async def back_to_summary(
+    callback: CallbackQuery,
+    state: FSMContext,
+) -> None:
+    data = await state.get_data()
+
+    category = data.get("category", "Unknown").title()
+    genre = data.get("genre", "Unknown").replace("_", " ").title()
+    preference = data.get("preference", "Unknown").replace("_", " ").title()
+
+    runtime = RUNTIME_LABELS.get(
+        data.get("runtime"),
+        "Unknown",
+    )
+
+    await callback.message.edit_text(
+        (
+            "📋 <b>Your Recommendation Preferences</b>\n\n"
+            f"🎬 Category: <b>{category}</b>\n"
+            f"🎭 Genre: <b>{genre}</b>\n"
+            f"🎯 Preference: <b>{preference}</b>\n"
+            f"⏱ Runtime: <b>{runtime}</b>\n\n"
+            "Everything looks good! Ready to find something to watch?"
+        ),
+        parse_mode="HTML",
+        reply_markup=get_summary_menu(),
     )
 
     await callback.answer()
