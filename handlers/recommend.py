@@ -1,6 +1,8 @@
 from aiogram import F, Router
 from aiogram.types import CallbackQuery
 
+from keyboards.genres import get_movie_genres
+from keyboards.movie_menu import get_movie_browse_menu
 from keyboards.recommend import get_category_menu
 
 router = Router()
@@ -11,6 +13,28 @@ async def discover(callback: CallbackQuery) -> None:
     await callback.message.edit_text(
         "🎬 What would you like to discover?",
         reply_markup=get_category_menu(),
+    )
+
+    await callback.answer()
+
+
+@router.callback_query(F.data == "recommend:movie")
+async def movie_menu(callback: CallbackQuery) -> None:
+    await callback.message.edit_text(
+        ("🎬 <b>Movies</b>\n\nHow would you like to discover movies?"),
+        reply_markup=get_movie_browse_menu(),
+        parse_mode="HTML",
+    )
+
+    await callback.answer()
+
+
+@router.callback_query(F.data == "browse:genres")
+async def browse_genres(callback: CallbackQuery) -> None:
+    await callback.message.edit_text(
+        ("🎭 <b>Movie Genres</b>\n\nChoose a genre."),
+        reply_markup=get_movie_genres(),
+        parse_mode="HTML",
     )
 
     await callback.answer()
