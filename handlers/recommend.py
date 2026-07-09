@@ -3,8 +3,8 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery
 
 from keyboards.genres import get_movie_genres
-from keyboards.moods import get_mood_menu
 from keyboards.movie_menu import get_movie_browse_menu
+from keyboards.preferences import get_preferences_menu
 from keyboards.recommend import get_category_menu
 from states.recommendation import RecommendationState
 
@@ -55,14 +55,14 @@ async def select_genre(
     genre = callback.data.split(":")[1]
 
     await state.update_data(genre=genre)
-    await state.set_state(RecommendationState.mood)
+    await state.set_state(RecommendationState.preference)
 
     await callback.message.edit_text(
         (
-            "😊 <b>Choose your mood</b>\n\n"
+            "😊 <b>Choose your preference</b>\n\n"
             "How do you want this movie to feel?"
         ),
-        reply_markup=get_mood_menu(),
+        reply_markup=get_preferences_menu(genre),
         parse_mode="HTML",
     )
 
