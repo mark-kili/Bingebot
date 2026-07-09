@@ -6,6 +6,7 @@ from keyboards.genres import get_movie_genres
 from keyboards.movie_menu import get_movie_browse_menu
 from keyboards.preferences import get_preferences_menu
 from keyboards.recommend import get_category_menu
+from keyboards.runtime import get_runtime_menu
 from states.recommendation import RecommendationState
 
 router = Router()
@@ -47,6 +48,7 @@ async def browse_genres(callback: CallbackQuery) -> None:
 
     await callback.answer()
 
+
 @router.callback_query(F.data.startswith("genre:"))
 async def select_genre(
     callback: CallbackQuery,
@@ -58,11 +60,30 @@ async def select_genre(
     await state.set_state(RecommendationState.preference)
 
     await callback.message.edit_text(
-        (
-            "😊 <b>Choose your preference</b>\n\n"
-            "How do you want this movie to feel?"
-        ),
+        ("😊 <b>Choose your preference</b>\n\nHow do you want this movie to feel?"),
         reply_markup=get_preferences_menu(genre),
+        parse_mode="HTML",
+    )
+
+    await callback.answer()
+
+
+@router.callback_query(F.data.startswith("preference:"))
+async def select_preference(
+    callback: CallbackQuery,
+    state: FSMContext,
+) -> None:
+    preference = callback.data.split(":")[1]
+
+    await state.update_data(preference=preference)
+    await state.set_state(RecommendationState.runtime)
+
+    await callback.message.edit_text(
+        (
+            "⏱ <b>How much time do you have today?</b>\n\n"
+            "Let's narrow it down a little more."
+        ),
+        reply_markup=get_runtime_menu(),
         parse_mode="HTML",
     )
 

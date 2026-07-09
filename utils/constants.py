@@ -7,7 +7,6 @@ GENRE_PREFERENCES = {
         ("👹 Monster", "monster"),
         ("🩸 Gore", "gore"),
     ],
-
     "action": [
         ("🕵 Spy", "spy"),
         ("💥 Explosive", "explosive"),
@@ -16,7 +15,6 @@ GENRE_PREFERENCES = {
         ("🚗 Car Chase", "car_chase"),
         ("🛡 Survival", "survival"),
     ],
-
     "comedy": [
         ("🤣 Slapstick", "slapstick"),
         ("💕 Rom-Com", "romcom"),
@@ -25,7 +23,6 @@ GENRE_PREFERENCES = {
         ("😂 Dark Comedy", "dark_comedy"),
         ("🎤 Stand-Up", "standup"),
     ],
-
     "scifi": [
         ("🚀 Space", "space"),
         ("🤖 AI", "ai"),
@@ -34,14 +31,12 @@ GENRE_PREFERENCES = {
         ("🌌 Dystopian", "dystopian"),
         ("🧬 Genetics", "genetics"),
     ],
-
     "thriller": [
         ("🕵 Detective", "detective"),
         ("😱 Suspense", "suspense"),
         ("🔍 Investigation", "investigation"),
         ("🧠 Mind Game", "mind_game"),
     ],
-
     "mystery": [
         ("🕵 Murder Mystery", "murder"),
         ("🏚 Haunted", "haunted"),

@@ -12,7 +12,7 @@ def get_preferences_menu(genre: str) -> InlineKeyboardMarkup:
     for i in range(0, len(preferences), 2):
         row = []
 
-        for text, value in preferences[i:i + 2]:
+        for text, value in preferences[i : i + 2]:
             row.append(
                 InlineKeyboardButton(
                     text=text,
