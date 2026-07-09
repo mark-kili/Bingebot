@@ -1,9 +1,11 @@
 from aiogram import F, Router
+from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery
 
 from keyboards.genres import get_movie_genres
 from keyboards.movie_menu import get_movie_browse_menu
 from keyboards.recommend import get_category_menu
+from states.recommendation import RecommendationState
 
 router = Router()
 
@@ -19,7 +21,12 @@ async def discover(callback: CallbackQuery) -> None:
 
 
 @router.callback_query(F.data == "recommend:movie")
-async def movie_menu(callback: CallbackQuery) -> None:
+async def movie_menu(
+    callback: CallbackQuery,
+    state: FSMContext,
+) -> None:
+    await state.set_state(RecommendationState.category)
+    await state.update_data(category="movie")
     await callback.message.edit_text(
         ("🎬 <b>Movies</b>\n\nHow would you like to discover movies?"),
         reply_markup=get_movie_browse_menu(),
