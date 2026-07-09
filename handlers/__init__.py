@@ -1,3 +1,7 @@
-from .start import router
+from .recommend import router as recommend_router
+from .start import router as start_router
 
-__all__ = ["router"]
+routers = [
+    start_router,
+    recommend_router,
+]

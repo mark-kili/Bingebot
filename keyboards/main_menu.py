@@ -6,8 +6,8 @@ def get_main_menu() -> InlineKeyboardMarkup:
         inline_keyboard=[
             [
                 InlineKeyboardButton(
-                    text="🎥 Recommend",
-                    callback_data="recommend",
+                    text="🎬 Discover",
+                    callback_data="discover",
                 )
             ],
             [
